@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<!-- DECLARAÇÃO: Diz ao navegador que este é um documento HTML5 -->
+
+<html lang="pt-br">
+<!-- ELEMENTO RAIZ: <html> engloba todo o documento. lang="pt-br" define idioma português Brasil -->
+
+<head>
+<!-- CABEÇALHO: Contém metadados e links para recursos (não aparece visualmente) -->
+
+    <meta charset="UTF-8">
+    <!-- CODIFICAÇÃO: UTF-8 permite caracteres especiais (ç, á, é, í, õ, etc) -->
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- RESPONSIVIDADE: Faz site funcionar bem em celulares. width=device-width usa largura do dispositivo -->
+    
+    <title>Jogo da Velha</title>
+    <!-- TÍTULO: Aparece na aba do navegador e em resultados de busca -->
+    
+    <style>
+    <!-- INÍCIO DO CSS: Todo código entre <style> define aparência visual -->
+    
+        * {
+        /* SELETOR UNIVERSAL: Aplica a TODOS os elementos da página */
+            margin: 0;
+            /* MARGEM EXTERNA: Remove espaçamento padrão do navegador */
+            padding: 0;
+            /* ESPAÇAMENTO INTERNO: Remove padding padrão */
+            box-sizing: border-box;
+            /* MODELO DE CAIXA: Padding e border não aumentam largura/altura total */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* FONTE PADRÃO: Define família de fontes em ordem de preferência */
+        }
+
+        body {
+        /* CORPO DA PÁGINA: Estiliza o elemento <body> (conteúdo visível) */
+            display: flex;
+            /* FLEXBOX: Ativa layout flexível para fácil centralização */
+            justify-content: center;
+            /* ALINHAMENTO HORIZONTAL: Centraliza horizontalmente */
+            align-items: center;
+            /* ALINHAMENTO VERTICAL: Centraliza verticalmente */
+            min-height: 100vh;
+            /* ALTURA MÍNIMA: Ocupa pelo menos 100% da altura da tela (viewport height) */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* FUNDO GRADIENTE: Degradê roxo/azul em ângulo de 135 graus */
+            padding: 20px;
+            /* ESPAÇAMENTO INTERNO: 20px nas 4 bordas para não colar nas bordas da tela */
+        }
+
+        .container {
+        /* CONTÊINER PRINCIPAL: Div que envolve todo o conteúdo do jogo */
+            text-align: center;
+            /* ALINHAMENTO DE TEXTO: Centraliza todo texto dentro */
+            background-color: rgba(255, 255, 255, 0.95);
+            /* FUNDO BRANCO SEMI-TRANSPARENTE: rgba(255,255,255,0.95) - 95% opaco */
+            border-radius: 20px;
+            /* BORDAS ARREDONDADAS: Raio de 20px nos cantos */
+            padding: 30px;
+            /* ESPAÇAMENTO INTERNO: 30px dentro do container */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            /* SOMBRA: Deslocamento X=0, Y=15px, blur=35px, cor preta com 20% opacidade */
+            max-width: 500px;
+            /* LARGURA MÁXIMA: Não ultrapassa 500px mesmo em telas grandes */
+            width: 100%;
+            /* LARGURA: Ocupa 100% disponível até max-width */
+        }
+
+        h1 {
+        /* TÍTULO PRINCIPAL: Estiliza a tag <h1> */
+            color: #333;
+            /* COR DO TEXTO: Cinza escuro (hexadecimal #333) */
+            margin-bottom: 10px;
+            /* MARGEM INFERIOR: Espaço de 10px abaixo do título */
+            font-size: 2.5rem;
+            /* TAMANHO DA FONTE: 2.5 vezes o tamanho base (geralmente 40px) */
+        }
+
+        .subtitle {
+        /* SUBTÍTULO: Classe para o parágrafo abaixo do título */
+            color: #666;
+            /* COR: Cinza médio */
+            margin-bottom: 25px;
+            /* ESPAÇO ABAIXO: 25px de margem inferior */
+            font-size: 1.1rem;
+            /* TAMANHO: 1.1x tamanho base (cerca de 17.6px) */
+        }
+
+        .player-turn {
+        /* INDICADOR DE VEZ: Mostra de quem é a vez */
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            /* PADDING: 10px top/bottom, 20px left/right */
+            border-radius: 50px;
+            /* BORDAS TOTALMENTE ARREDONDADAS (forma de cápsula) */
+            display: inline-block;
+            /* DISPLAY: Permite padding mas mantém em linha */
+            font-weight: bold;
+            /* NEGRITO: Texto em peso forte */
+        }
+
+        .player-x {
+        /* ESTILO PARA JOGADOR X: */
+            background-color: #ff6b6b;
+            /* FUNDO: Vermelho alaranjado */
+            color: white;
+            /* TEXTO: Branco */
+        }
+
+        .player-o {
+        /* ESTILO PARA JOGADOR O: */
+            background-color: #4ecdc4;
+            /* FUNDO: Azul esverdeado */
+            color: white;
+        }
+
+        .game-board {
+        /* TABULEIRO DO JOGO: Contém as 9 células */
+            display: grid;
+            /* GRID LAYOUT: Sistema de grade CSS */
+            grid-template-columns: repeat(3, 1fr);
+            /* COLUNAS: Cria 3 colunas com fração igual (1fr = 1 fração) */
+            grid-gap: 10px;
+            /* ESPAÇO ENTRE CÉLULAS: 10px entre linhas e colunas */
+            margin: 0 auto 30px;
+            /* MARGEM: 0 top, auto horizontal (centraliza), 30px bottom */
+            max-width: 300px;
+            /* LARGURA MÁXIMA: Tabuleiro não passa de 300px */
+        }
+
+        .cell {
+        /* CÉLULA INDIVIDUAL: Cada quadrado do jogo */
+            aspect-ratio: 1;
+            /* PROPORÇÃO: Altura = Largura (quadrado perfeito) */
+            background-color: #f8f9fa;
+            /* FUNDO: Cinza muito claro */
+            border: none;
+            /* SEM BORDA: Remove borda padrão */
+            border-radius: 10px;
+            /* CANTOS ARREDONDADOS */
+            font-size: 3.5rem;
+            /* TAMANHO DO X/O: 3.5x tamanho base (cerca de 56px) */
+            font-weight: bold;
+            cursor: pointer;
+            /* CURSOR: Muda para "mãozinha" ao passar mouse */
+            transition: all 0.3s ease;
+            /* ANIMAÇÃO: Todas as propriedades animam em 0.3s com easing */
+            display: flex;
+            /* FLEXBOX INTERNO: Para centralizar conteúdo */
+            justify-content: center;
+            align-items: center;
+            /* CENTRALIZAÇÃO: X/O no centro da célula */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            /* SOMBRA SUAVE */
+        }
+
+        .cell:hover {
+        /* EFEITO HOVER: Quando mouse passa sobre célula */
+            background-color: #e9ecef;
+            /* FUNDO UM POUCO MAIS ESCURO */
+            transform: translateY(-2px);
+            /* LEVANTA 2px para efeito 3D */
+        }
+
+        .cell.x {
+        /* CLASSE PARA CÉLULA COM X: */
+            color: #ff6b6b;
+            /* COR: Vermelho alaranjado igual jogador X */
+        }
+
+        .cell.o {
+        /* CLASSE PARA CÉLULA COM O: */
+            color: #4ecdc4;
+            /* COR: Azul esverdeado igual jogador O */
+        }
+
+        .cell.winner {
+        /* CÉLULAS VENCEDORAS: Quando faz linha */
+            background-color: #fff9c4;
+            /* FUNDO AMARELO CLARO */
+            animation: pulse 0.5s infinite alternate;
+            /* ANIMAÇÃO: Pulsa infinitamente (vai e volta) */
+        }
+
+        @keyframes pulse {
+        /* DEFINIÇÃO DA ANIMAÇÃO "PULSE": */
+            from { transform: scale(1); }
+            /* FRAME INICIAL: Tamanho normal (100%) */
+            to { transform: scale(1.05); }
+            /* FRAME FINAL: Aumentado 5% */
+        }
+
+        .controls {
+        /* CONTROLES: Div que contém botões */
+            display: flex;
+            justify-content: center;
+            /* CENTRALIZA BOTÕES */
+            gap: 15px;
+            /* ESPAÇO ENTRE BOTÕES: Novo CSS - substitui margin */
+            margin-top: 20px;
+        }
+
+        button {
+        /* ESTILO BASE PARA TODOS OS BOTÕES */
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            /* BOTÕES ARREDONDADOS */
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        #restart-btn {
+        /* BOTÃO DE REINICIAR (por ID) */
+            background: linear-gradient(to right, #ff6b6b, #ff8e8e);
+            /* GRADIENTE VERMELHO */
+            color: white;
+        }
+
+        #restart-btn:hover {
+        /* EFEITO HOVER NO BOTÃO REINICIAR */
+            transform: translateY(-3px);
+            /* LEVANTA 3px */
+            box-shadow: 0 7px 20px rgba(255, 107, 107, 0.4);
+            /* SOMBRA COLORIDA */
+        }
+
+        #mode-btn {
+        /* BOTÃO DE MUDAR MODO */
+            background: linear-gradient(to right, #4ecdc4, #6ae2d9);
+            /* GRADIENTE AZUL/VERDE */
+            color: white;
+        }
+
+        #mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .score-board {
+        /* PLACAR: Mostra pontuação */
+            display: flex;
+            justify-content: space-around;
+            /* DISTRIBUI ESPAÇO IGUALMENTE */
+            margin: 25px 0;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .score {
+        /* CADA COLUNA DO PLACAR */
+            text-align: center;
+        }
+
+        .score h3 {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .score-x h3 {
+        /* TÍTULO DO JOGADOR X */
+            color: #ff6b6b;
+        }
+
+        .score-o h3 {
+        /* TÍTULO DO JOGADOR O */
+            color: #4ecdc4;
+        }
+
+        .score-value {
+        /* NÚMERO DA PONTUAÇÃO */
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .message {
+        /* MENSAGEM DE STATUS (vitória/empate) */
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 40px;
+            /* ALTURA MÍNIMA para evitar layout "pulando" */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .message.win {
+        /* MENSAGEM DE VITÓRIA */
+            color: #27ae60;
+            /* VERDE */
+        }
+
+        .message.draw {
+        /* MENSAGEM DE EMPATE */
+            color: #f39c12;
+            /* LARANJA */
+        }
+
+        .footer {
+        /* RODAPÉ */
+            margin-top: 25px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* RESPONSIVO - Telas menores que 500px */
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cell {
+                font-size: 2.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                /* BOTÕES EM COLUNA no celular */
+            }
+        }
+    </style>
+</head>
+<!-- FIM DO <head> -->
+
+<body>
+<!-- INÍCIO DO CORPO - Conteúdo visível -->
+
+    <div class="container">
+    <!-- DIV PRINCIPAL: Agrupa todo conteúdo -->
+    
+        <h1>🎮 Jogo da Velha</h1>
+        <!-- TÍTULO COM EMOJI -->
+        
+        <p class="subtitle">Clique em uma célula para jogar. O primeiro a formar uma linha ganha!</p>
+        <!-- INSTRUÇÕES -->
+        
+        <div class="player-turn player-x" id="player-turn">
+        <!-- INDICADOR DE VEZ - ID para manipulação JS -->
+            Vez do: ❌ Jogador X
+        </div>
+        
+        <div class="message" id="message"></div>
+        <!-- MENSAGEM DINÂMICA (vitória/empate) -->
+        
+        <div class="score-board">
+        <!-- PLACAR -->
+            <div class="score score-x">
+                <h3>Jogador X (❌)</h3>
+                <div class="score-value" id="score-x">0</div>
+                <!-- PONTUAÇÃO DO X - ID para JS -->
+            </div>
+            <div class="score">
+                <h3>Empates</h3>
+                <div class="score-value" id="score-draw">0</div>
+                <!-- CONTADOR DE EMPATES -->
+            </div>
+            <div class="score score-o">
+                <h3>Jogador O (⭕)</h3>
+                <div class="score-value" id="score-o">0</div>
+                <!-- PONTUAÇÃO DO O -->
+            </div>
+        </div>
+        
+        <div class="game-board" id="game-board">
+        <!-- TABULEIRO - Células serão criadas pelo JavaScript -->
+            <!-- AS 9 CÉLULAS SÃO GERADAS DINAMICAMENTE -->
+        </div>
+        
+        <div class="controls">
+        <!-- BOTÕES DE CONTROLE -->
+            <button id="restart-btn">🔄 Reiniciar Jogo</button>
+            <!-- BOTÃO 1: Reiniciar jogo atual -->
+            <button id="mode-btn">🤖 Modo: 2 Jogadores</button>
+            <!-- BOTÃO 2: Alternar entre 2 jogadores vs computador -->
+        </div>
+        
+        <div class="footer">
+            <p>Desenvolvido com HTML, CSS e JavaScript | Pressione R para reiniciar</p>
+            <!-- CRÉDITOS E DICA -->
+        </div>
+    </div>
+
+    <script>
+    <!-- INÍCIO DO JAVASCRIPT - Lógica do jogo -->
+    
+        // VARIÁVEIS DO JOGO:
+        let currentPlayer = 'X'; // X sempre começa
+        let gameBoard = ['', '', '', '', '', '', '', '', '']; // Array de 9 posições vazias
+        let gameActive = true; // Controle se jogo está em andamento
+        let scores = { X: 0, O: 0, draw: 0 }; // Objeto para armazenar pontuações
+        let gameMode = 'two-players'; // Modo atual: 'two-players' ou 'vs-computer'
+        let difficulty = 'easy'; // Dificuldade: 'easy', 'medium', 'hard'
+        
+        // ELEMENTOS DOM (Document Object Model):
+        const playerTurnElement = document.getElementById('player-turn'); // Elemento que mostra de quem é a vez
+        const messageElement = document.getElementById('message'); // Elemento para mensagens
+        const scoreXElement = document.getElementById('score-x'); // Placar do X
+        const scoreOElement = document.getElementById('score-o'); // Placar do O
+        const scoreDrawElement = document.getElementById('score-draw'); // Placar de empates
+        const gameBoardElement = document.getElementById('game-board'); // Div do tabuleiro
+        const restartButton = document.getElementById('restart-btn'); // Botão reiniciar
+        const modeButton = document.getElementById('mode-btn'); // Botão mudar modo
+        
+        // COMBINAÇÕES VENCEDORAS (array de arrays):
+        const winningCombinations = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Linhas horizontais
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Linhas verticais
+            [0, 4, 8], [2, 4, 6]             // Diagonais
+        ];
+        // Cada array interno representa índices das células que formam linha
+        
+        // FUNÇÃO: Inicializa o tabuleiro
+        function initializeBoard() {
+            gameBoardElement.innerHTML = ''; // Limpa tabuleiro anterior
+            
+            // LOOP: Cria 9 células (0 a 8)
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div'); // Cria elemento div
+                cell.classList.add('cell'); // Adiciona classe CSS 'cell'
+                cell.dataset.index = i; // Atributo data-index com número da célula
+                cell.addEventListener('click', () => handleCellClick(i)); // Adiciona evento de clique
+                gameBoardElement.appendChild(cell); // Insere célula no tabuleiro
+            }
+            
+            updatePlayerTurn(); // Atualiza indicador de vez
+            messageElement.textContent = ''; // Limpa mensagens
+            messageElement.classList.remove('win', 'draw'); // Remove classes CSS
+        }
+        
+        // FUNÇÃO: Atualiza a indicação de quem joga
+        function updatePlayerTurn() {
+            // Texto muda conforme currentPlayer
+            playerTurnElement.textContent = `Vez do: ${currentPlayer === 'X' ? '❌ Jogador X' : '⭕ Jogador O'}`;
+            
+            // Altera classe CSS para mudar cor
+            playerTurnElement.className = `player-turn ${currentPlayer === 'X' ? 'player-x' : 'player-o'}`;
+        }
+        
+        // FUNÇÃO: Lida com clique em célula
+        function handleCellClick(index) {
+            // VERIFICAÇÕES:
+            // 1. Jogo precisa estar ativo
+            // 2. Célula precisa estar vazia ('' no array gameBoard)
+            if (!gameActive || gameBoard[index] !== '') return; // Se falhar, sai da função
+            
+            // Faz jogada do jogador humano
+            makeMove(index, currentPlayer);
+            
+            // Verifica se jogo acabou (vitória ou empate)
+            if (checkGameOver()) return; // Se acabou, não continua
+            
+            // TROCA JOGADOR:
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X'; // Alterna entre X e O
+            updatePlayerTurn(); // Atualiza display
+            
+            // Se for modo vs computador E vez do computador E jogo ativo
+            if (gameMode === 'vs-computer' && currentPlayer === 'O' && gameActive) {
+                setTimeout(makeComputerMove, 500); // Computador joga após 500ms
+            }
+        }
+        
+        // FUNÇÃO: Faz uma jogada (marca célula)
+        function makeMove(index, player) {
+            gameBoard[index] = player; // Atualiza array lógico
+            const cell = document.querySelector(`.cell[data-index="${index}"]`); // Encontra célula no DOM
+            cell.textContent = player; // Coloca X ou O visualmente
+            cell.classList.add(player.toLowerCase()); // Adiciona classe .x ou .o para cor
+        }
+        
+        // FUNÇÃO: Movimento do computador
+        function makeComputerMove() {
+            if (!gameActive) return; // Se jogo terminou, não faz nada
+            
+            // ENCONTRA CÉLULAS VAZIAS:
+            let availableCells = [];
+            gameBoard.forEach((cell, index) => {
+                if (cell === '') availableCells.push(index); // Adiciona índice se célula vazia
+            });
+            
+            if (availableCells.length === 0) return; // Se não tem células vazias, sai
+            
+            let moveIndex; // Índice que computador vai jogar
+            
+            // LÓGICA POR DIFICULDADE:
+            if (difficulty === 'easy') {
+                // FÁCIL: Aleatório
+                moveIndex = availableCells[Math.floor(Math.random() * availableCells.length)];
+            } else if (difficulty === 'medium') {
+                // MÉDIO: 50% inteligente, 50% aleatório
+                const smartMove = findWinningMove('O') || findWinningMove('X') || findCenterMove() || findRandomMove();
+                const randomMove = availableCells[Math.floor(Math.random() * availableCells.length)];
+                moveIndex = Math.random() > 0.5 ? smartMove : randomMove;
+            } else {
+                // DIFÍCIL: Usa algoritmo melhor
+                moveIndex = findBestMove();
+            }
+            
+            makeMove(moveIndex, 'O'); // Computador sempre é 'O'
+            
+            if (checkGameOver()) return; // Verifica se computador venceu
+            
+            currentPlayer = 'X'; // Volta vez para jogador humano
+            updatePlayerTurn(); // Atualiza display
+        }
+        
+        // FUNÇÃO: Encontra jogada vencedora (para um jogador)
+        function findWinningMove(player) {
+            // Percorre todas combinações vencedoras
+            for (let combination of winningCombinations) {
+                const [a, b, c] = combination; // Desestrutura: a=primeira célula, b=segunda, c=terceira
+                
+                // Verifica padrões onde duas células são do jogador e uma vazia
+                if (gameBoard[a] === player && gameBoard[b] === player && gameBoard[c] === '') return c;
+                if (gameBoard[a] === player && gameBoard[c] === player && gameBoard[b] === '') return b;
+                if (gameBoard[b] === player && gameBoard[c] === player && gameBoard[a] === '') return a;
+            }
+            return null; // Retorna null se não encontrar jogada vencedora
+        }
+        
+        // FUNÇÃO: Verifica se centro está disponível
+        function findCenterMove() {
+            return gameBoard[4] === '' ? 4 : null; // Índice 4 é centro do tabuleiro 3x3
+        }
+        
+        // FUNÇÃO: Encontra jogada aleatória
+        function findRandomMove() {
+            // Filtra células vazias e retorna índice aleatório
+            const availableCells = gameBoard
+                .map((cell, index) => cell === '' ? index : null) // Mapeia: vazia → índice, ocupada → null
+                .filter(val => val !== null); // Remove nulls
+            return availableCells[Math.floor(Math.random() * availableCells.length)];
+        }
+        
+        // FUNÇÃO: Encontra melhor jogada (algoritmo minimax simplificado)
+        function findBestMove() {
+            // ORDEM DE PRIORIDADE:
+            
+            // 1. Tenta ganhar
+            const winningMove = findWinningMove('O');
+            if (winningMove !== null) return winningMove;
+            
+            // 2. Bloqueia jogador humano de ganhar
+            const blockingMove = findWinningMove('X');
+            if (blockingMove !== null) return blockingMove;
+            
+            // 3. Pega centro (melhor posição estratégica)
+            if (gameBoard[4] === '') return 4;
+            
+            // 4. Pega canto (segunda melhor posição)
+            const corners = [0, 2, 6, 8]; // Índices dos cantos
+            const availableCorners = corners.filter(index => gameBoard[index] === '');
+            if (availableCorners.length > 0) {
+                return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+            }
+            
+            // 5. Qualquer movimento aleatório (bordas)
+            return findRandomMove();
+        }
+        
+        // FUNÇÃO: Verifica se jogo acabou
+        function checkGameOver() {
+            // VERIFICA VITÓRIA:
+            for (let combination of winningCombinations) {
+                const [a, b, c] = combination;
+                // Se 3 células iguais e não vazias
+                if (gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c]) {
+                    gameActive = false; // Para o jogo
+                    highlightWinningCells(combination); // Destaca células vencedoras
+                    
+                    // ATUALIZA PLACAR:
+                    scores[gameBoard[a]]++; // Incrementa X ou O no objeto scores
+                    updateScoreboard(); // Atualiza visualmente
+                    
+                    // MENSAGEM DE VITÓRIA:
+                    messageElement.textContent = `🎉 Jogador ${gameBoard[a]} venceu!`;
+                    messageElement.classList.add('win'); // Adiciona classe .win (cor verde)
+                    
+                    return true; // Retorna true indicando que jogo acabou
+                }
+            }
+            
+            // VERIFICA EMPATE:
+            if (!gameBoard.includes('')) { // Se não há células vazias
+                gameActive = false;
+                scores.draw++; // Incrementa empates
+                updateScoreboard();
+                
+                messageElement.textContent = '🤝 Empate! Ninguém venceu.';
+                messageElement.classList.add('draw'); // Classe .draw (cor laranja)
+                
+                return true;
+            }
+            
+            return false; // Jogo não acabou
+        }
+        
+        // FUNÇÃO: Destaca células vencedoras
+        function highlightWinningCells(combination) {
+            combination.forEach(index => {
+                const cell = document.querySelector(`.cell[data-index="${index}"]`);
+                cell.classList.add('winner'); // Adiciona classe .winner (animação pulse)
+            });
+        }
+        
+        // FUNÇÃO: Atualiza placar visual
+        function updateScoreboard() {
+            scoreXElement.textContent = scores.X; // Atualiza X
+            scoreOElement.textContent = scores.O; // Atualiza O
+            scoreDrawElement.textContent = scores.draw; // Atualiza empates
+        }
+        
+        // FUNÇÃO: Reinicia jogo (mantém placar)
+        function restartGame() {
+            gameBoard = ['', '', '', '', '', '', '', '', '']; // Limpa array
+            gameActive = true; // Reativa jogo
+            currentPlayer = 'X'; // X começa
+            initializeBoard(); // Recria tabuleiro
+        }
+        
+        // FUNÇÃO: Alterna entre modos de jogo
+        function toggleGameMode() {
+            if (gameMode === 'two-players') {
+                gameMode = 'vs-computer'; // Muda para vs computador
+                modeButton.textContent = '👤 Modo: vs Computador';
+                
+                // Se for a vez do O (computador), faz jogada
+                if (currentPlayer === 'O' && gameActive) {
+                    setTimeout(makeComputerMove, 500);
+                }
+            } else {
+                gameMode = 'two-players'; // Volta para 2 jogadores
+                modeButton.textContent = '🤖 Modo: 2 Jogadores';
+            }
+            
+            restartGame(); // Reinicia para novo modo
+        }
+        
+        // EVENT LISTENERS (Ouvintes de Evento):
+        restartButton.addEventListener('click', restartGame); // Clique no botão reiniciar
+        modeButton.addEventListener('click', toggleGameMode); // Clique no botão modo
+        
+        // ATALHOS DE TECLADO:
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'r' || event.key === 'R') { // Tecla R
+                restartGame();
+            }
+        });
+        
+        // INICIALIZAÇÃO DO JOGO:
+        initializeBoard(); // Cria tabuleiro
+        updateScoreboard(); // Mostra placar zerado
+        
+    </script>
+</body>
+</html>
